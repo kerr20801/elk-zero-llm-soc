@@ -113,6 +113,7 @@ Security-AI-Platform-Public/
 > 本專案定位為輕量、免 LLM 的基礎框架，以下為歡迎社群自行延伸的方向：
 
 - **CVE / KEV 自動關聯**：將 IPS Attack Signature（如 `PHPUnit`、`ThinkPHP`、`Apache` 等）或主機套件資訊對應至 **NVD / CISA KEV / EPSS**，並將 Exploit 活躍度納入 `RiskScorer` 權重。
+- **NetFlow / sFlow 東西向流量偵測**：補足邊界防火牆之外的內網東西向可視性，偵測內網橫向移動（Lateral Movement）、異常 Port 掃描與高流量外傳。
 - **更多日誌輸入介面**：實作不依賴 ES 的 `JsonlAnalyzer` / `SyslogReceiver`，直接對接本地日誌檔或 Webhook。
 - **SOAR 聯動**：對 `critical` 等級事件串接防火牆封鎖或工單系統 Webhook。
 
