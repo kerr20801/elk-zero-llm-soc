@@ -6,6 +6,8 @@
 
 專為**已建置 ELK（Elasticsearch）環境、且無外部 LLM API** 的資安維運（SOC / SecOps）團隊設計的威脅分析與自動化報表平台。本平台**主要以 ELK 作為資料收集與查詢核心**，自動從 Elasticsearch 讀取多源安全日誌進行風險評分，並產出 Markdown / HTML / PDF 日報與 Telegram / Email 告警。（另附免 ELK 的離線 Demo 供快速體驗。）
 
+** 附加ELK 9 一鍵加密安裝腳本 install_elk9_ubuntu26.sh **
+
 ---
 
 ## ✨ 核心特色
