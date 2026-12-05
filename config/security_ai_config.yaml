@@ -1,0 +1,81 @@
+elasticsearch:
+  hosts:
+  - https://your-es-host:9200
+  username: your-es-username
+  password: YOUR_ES_PASSWORD
+  ssl: true
+  ssl_certificate_verification: false
+  index_pattern: fortinet*
+  max_results: 10000
+  scroll_timeout: 5m
+behavior_analysis:
+  time_window_minutes: 60
+  thresholds:
+    high_frequency_threshold: 100
+    unique_path_threshold: 50
+    entropy_threshold: 4.0
+    error_rate_threshold: 0.3
+  malicious_patterns:
+    sql_injection:
+    - union
+    - select
+    - or 1=1
+    - ''' or '''
+    - admin'--
+    xss:
+    - <script>
+    - 'javascript:'
+    - onerror=
+    - onload=
+    path_traversal:
+    - ../
+    - ..\
+    - '%2e%2e'
+    - etc/passwd
+    command_injection:
+    - ;
+    - '|'
+    - '&&'
+    - '`'
+    - $(
+output:
+  console_output: true
+  file_output: true
+  log_file: logs/analysis.log
+  alert_file: logs/alerts.json
+logging:
+  level: INFO
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+telegram:
+  enabled: false
+  bot_token: TELEGRAM_BOT_TOKEN
+  chat_id: 'YOUR_TELEGRAM_CHAT_ID'
+  alert_levels:
+  - critical
+  - high
+  parse_mode: Markdown
+  rate_limit:
+    enabled: true
+    max_alerts_per_minute: 5
+    max_alerts_per_hour: 30
+threat_intelligence:
+  otx_api_key: YOUR_otx_api_key
+  abuseipdb_api_key: YOUR_abuseipdb_api_key
+  virustotal_api_key: ''
+email_notification:
+  enabled: true
+  smtp_server: smtp.gmail.com
+  smtp_port: 587
+  smtp_use_tls: true
+  smtp_username: secops@example.com
+  smtp_password: YOUR_PASSWORD
+  from_address: secops@example.com
+  to_addresses:
+  - secops@example.com
+  subject_prefix: '[威脅情報]'
+
+# 威脅情報優化設定（v4.2）
+threat_intelligence_optimization:
+  enabled: false  # 禁用實時查詢，節省時間
+  cache_ttl_hours: 24  # 快取24小時
+  batch_update_schedule: '02:00'  # 每天凌晨2點批次更新

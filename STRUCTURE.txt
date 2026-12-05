@@ -1,0 +1,34 @@
+security-ai-platform/
+├── 核心分析程式
+│   ├── advanced_threat_analyzer.py          # 主要威脅分析引擎
+│   ├── intelligent_threat_prioritizer.py    # Tier 1-4 優先級分析
+│   ├── isolation_forest_detector.py         # 異常檢測（4象限）
+│   ├── advanced_attack_clustering.py        # HDBSCAN 攻擊分群
+│   └── generate_integrated_report.py        # 整合報告生成
+│
+├── AI/ML 模型訓練
+│   ├── train_from_reports.py                # XGBoost 訓練
+│   └── models/                              # 訓練好的模型
+│       └── xgboost_model_*.pkl
+│
+├── 定時任務腳本
+│   ├── daily_report.sh                      # 每日 9:00 報告
+│   ├── weekly_report.sh                     # 週一 10:00 週報
+│   └── retrain_xgboost.sh                   # 每 10 天訓練
+│
+├── Email 發送
+│   ├── send_final_report.py                 # 最終報告發送
+│   └── manage_email_recipients.py           # 收件人管理
+│
+├── 配置和資料
+│   ├── config/                              # 配置檔
+│   ├── data/                                # 威脅情報資料
+│   └── .env                                 # 環境變數
+│
+└── 報告輸出
+    └── reports/secure/                      # 生成的報告
+        ├── threat_report_*.json             # JSON 格式
+        ├── threat_report_*.md               # Markdown 格式
+        ├── *_prioritization.md              # 優先級報告
+        ├── *_isolation_forest.md            # 異常檢測報告
+        └── *_clustering.md                  # 分群報告

@@ -1,0 +1,84 @@
+# Threat Analysis Platform Configuration
+# /mnt/stat/threat-analysis-platform/configs/config.yaml
+
+elasticsearch:
+  hosts:
+    - "http://192.0.2.20:9200"
+    - "http://192.0.2.20:9200"
+    - "http://192.0.2.20:9200"
+  auth:
+    enabled: false
+    # username: "elastic"
+    # password: "your_password"
+
+indices:
+  netflow: "netflow-*"
+  nginx: "nginx-*"
+  auditbeat: "auditbeat-*"
+  fortinet: "fortinet-*"
+  windows: "windows-*"
+  k8s: "k8s-*"
+  threat_intel: "threat-intel-matches-*"
+
+feature_store:
+  backend: "parquet"  # parquet, redis, feast
+  path: "/mnt/stat/threat-analysis-platform/data/processed"
+  windows:
+    - 5m
+    - 1h
+    - 24h
+    - 7d
+    - 30d
+
+models:
+  unsupervised:
+    isolation_forest:
+      contamination: 0.05
+      n_estimators: 100
+    lof:
+      contamination: 0.05
+      n_neighbors: 20
+  supervised:
+    xgboost:
+      max_depth: 6
+      learning_rate: 0.1
+      n_estimators: 100
+  sequence:
+    tcn:
+      nb_filters: 64
+      kernel_size: 3
+      dilations: [1, 2, 4, 8, 16]
+
+fusion:
+  weights:
+    anomaly_score: 0.35
+    xgboost_prob: 0.30
+    sequence_risk: 0.20
+    ip_reputation: 0.15
+  thresholds:
+    critical: 0.8
+    high: 0.6
+    medium: 0.4
+    low: 0.2
+
+alerts:
+  slack_webhook: ""
+  pagerduty_key: ""
+  email:
+    smtp_host: ""
+    recipients: []
+
+reports:
+  llm:
+    provider: "ollama"  # openai, anthropic, ollama
+    model: "llama3.1:8b"  # 使用本地Ollama模型
+    api_key: ""  # Ollama不需要API key
+  schedules:
+    hourly_digest: "0 * * * *"
+    daily_summary: "0 7 * * *"
+    weekly_trend: "0 8 * * 1"
+  output_path: "/mnt/stat/threat-analysis-platform/reports/output"
+
+logging:
+  level: "INFO"
+  path: "/mnt/stat/threat-analysis-platform/logs"

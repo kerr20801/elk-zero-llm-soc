@@ -1,0 +1,4 @@
+0 9 * * * /home/ubuntu/security-ai-platform/daily_report.sh
+0 10 * * 1 /home/ubuntu/security-ai-platform/weekly_report.sh
+# XGBoost 模型重新訓練（每 10 天：1、11、21 號，深夜 23:30）
+30 23 1,11,21 * * /home/ubuntu/security-ai-platform/retrain_xgboost.sh

@@ -1,0 +1,51 @@
+==============================================
+  Telegram 告警 - 快速設置（5 分鐘）
+==============================================
+
+步驟 1: 創建 Telegram Bot
+--------------------------
+1. 在 Telegram 搜索: @BotFather
+2. 發送命令: /newbot
+3. 設置 bot 名稱
+4. 複製 Bot Token
+
+步驟 2: 獲取 Chat ID
+-------------------
+1. 在 Telegram 搜索並啟動你的 bot
+2. 訪問網址: 
+   https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates
+3. 找到 chat id (個人: 正數, 群組: 負數)
+
+步驟 3: 配置文件
+---------------
+編輯: ~/security-ai-platform/config/security_ai_config.yaml
+
+添加以下內容到文件末尾:
+
+telegram:
+  enabled: true
+  bot_token: "YOUR_BOT_TOKEN_HERE"
+  chat_id: "YOUR_CHAT_ID_HERE"
+  alert_levels:
+    - critical
+    - high
+
+步驟 4: 測試
+-----------
+cd ~/security-ai-platform
+source venv/bin/activate
+
+python3 -c "
+from notifications.telegram_notifier import TelegramNotifier
+n = TelegramNotifier('YOUR_TOKEN', 'YOUR_CHAT_ID')
+print('Success!' if n.test_connection() else 'Failed!')
+"
+
+完成！現在當檢測到 critical/high 威脅時會自動發送 Telegram 通知。
+
+==============================================
+
+功能:
+- 即時威脅告警 (critical/high)
+- 批次掃描報告
+- 系統錯誤通知

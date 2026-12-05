@@ -1,0 +1,9 @@
+timestamp,src_ip,request_count,unique_paths,error_rate,avg_bytes,ua_diversity,time_variance,label,attack_type,confidence,notes
+2025-11-19T10:00:00Z,192.0.2.30,50,5,0.02,2048,2,5.2,normal,none,high,正常用戶流量
+2025-11-19T10:05:00Z,203.0.113.45,500,200,0.85,512,15,120.5,attack,sql_injection,high,明顯 SQL injection 嘗試
+2025-11-19T10:10:00Z,198.51.100.23,300,150,0.75,256,10,85.3,attack,scan,medium,端口/路徑掃描
+2025-11-19T10:15:00Z,192.0.2.78,1000,3,0.10,8192,1,2.1,attack,brute_force,high,暴力破解登入頁面
+2025-11-19T10:20:00Z,203.0.113.12,150,80,0.65,128,8,45.2,attack,xss,medium,疑似 XSS 攻擊
+2025-11-19T10:25:00Z,198.51.100.90,5000,10,0.05,16384,2,180.7,attack,ddos,high,DDoS 攻擊流量
+2025-11-19T10:30:00Z,192.0.2.30,25,8,0.04,4096,3,8.5,normal,none,medium,正常但略高流量
+2025-11-19T10:35:00Z,203.0.113.67,200,120,0.70,384,12,65.4,attack,exploit,high,嘗試已知漏洞利用

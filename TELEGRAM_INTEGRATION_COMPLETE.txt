@@ -1,0 +1,208 @@
+========================================================================
+  Telegram 通知整合完成報告
+========================================================================
+
+完成時間: 2025-11-20
+狀態: ✅ 全部完成
+
+------------------------------------------------------------------------
+📋 完成項目
+------------------------------------------------------------------------
+
+✅ 1. Telegram 通知模組 (notifications/telegram_notifier.py)
+   - TelegramNotifier 類別
+   - send_message() - 發送一般訊息
+   - send_threat_alert() - 發送格式化威脅告警
+   - test_connection() - 測試連接
+   - 76 行代碼
+
+✅ 2. 配置文件更新 (config/security_ai_config.yaml)
+   - 新增 telegram 配置區塊
+   - enabled: false (預設關閉，需手動啟用)
+   - bot_token: "" (需填寫)
+   - chat_id: "" (需填寫)
+   - alert_levels: [critical, high]
+   - 速率限制設定
+
+✅ 3. BaseAnalyzer 整合 (analyzers/base_analyzer.py)
+   - 導入 TelegramNotifier
+   - 在 __init__ 初始化 Telegram 通知器
+   - 在 run_ai_detection() 檢測到高/嚴重威脅時自動發送通知
+   - 向後兼容（Telegram 關閉時不影響現有功能）
+
+✅ 4. 整合測試
+   - 模組導入測試: PASS
+   - 配置檢查: PASS
+   - BaseAnalyzer 整合: PASS
+   - TelegramNotifier API: PASS
+
+------------------------------------------------------------------------
+📁 文件清單
+------------------------------------------------------------------------
+
+新增:
+  ✅ notifications/telegram_notifier.py       (76 行)
+  ✅ notifications/__init__.py                (0 行)
+  ✅ test_telegram_integration.py             (測試腳本)
+  ✅ TELEGRAM_QUICKSTART.txt                  (快速設置指南)
+  ✅ TELEGRAM_INTEGRATION_COMPLETE.txt        (本報告)
+
+修改:
+  ✅ config/security_ai_config.yaml           (新增 telegram 區塊)
+  ✅ analyzers/base_analyzer.py               (新增 18 行)
+
+------------------------------------------------------------------------
+🔧 如何啟用 Telegram 通知
+------------------------------------------------------------------------
+
+步驟 1: 創建 Telegram Bot
+  1. 打開 Telegram，搜尋 @BotFather
+  2. 發送 /newbot
+  3. 按指示設置 bot 名稱
+  4. 複製 bot token (格式: 123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11)
+
+步驟 2: 獲取 Chat ID
+  1. 搜尋你的 bot 並發送任意訊息
+  2. 瀏覽器開啟: https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates
+  3. 找到 "chat":{"id":123456789}
+  4. 複製 chat id
+
+步驟 3: 配置系統
+  編輯 config/security_ai_config.yaml:
+  
+  telegram:
+    enabled: true                    # 改為 true
+    bot_token: "YOUR_BOT_TOKEN"     # 填入步驟1的token
+    chat_id: "YOUR_CHAT_ID"         # 填入步驟2的chat id
+    alert_levels:
+      - critical
+      - high
+
+步驟 4: 測試連接
+  cd ~/security-ai-platform
+  source venv/bin/activate
+  python3 -c "
+  from notifications.telegram_notifier import TelegramNotifier
+  tg = TelegramNotifier('YOUR_TOKEN', 'YOUR_CHAT_ID', enabled=True)
+  tg.test_connection()
+  "
+
+------------------------------------------------------------------------
+🚀 工作流程
+------------------------------------------------------------------------
+
+當 AI 檢測到威脅時:
+
+  1. Isolation Forest 檢測異常 
+     ↓
+  2. RiskScorer 計算風險分數 (anomaly × 0.35 + ...)
+     ↓
+  3. 分類風險等級 (critical/high/medium/low)
+     ↓
+  4. 如果 risk_level in ['critical', 'high']:
+     → Telegram 發送告警 📱
+     ↓
+  5. 記錄到 logs/alerts.json
+
+------------------------------------------------------------------------
+📊 告警訊息格式
+------------------------------------------------------------------------
+
+Telegram 訊息範例:
+
+  🔴 Security Alert - CRITICAL
+  
+  IP: 209.0.113.45
+  Risk Score: 0.850
+  Time: 2025-11-20 14:30:25
+  
+  Details: High anomaly score detected with unusual request patterns
+
+------------------------------------------------------------------------
+⚙️ 進階配置
+------------------------------------------------------------------------
+
+速率限制 (防止過多通知):
+  telegram:
+    rate_limit:
+      enabled: true
+      max_alerts_per_minute: 5    # 每分鐘最多5則
+      max_alerts_per_hour: 30     # 每小時最多30則
+
+告警級別過濾:
+  alert_levels:
+    - critical     # 只發送 critical
+    # - high       # 註解掉 high 就不發送
+
+------------------------------------------------------------------------
+🧪 測試命令
+------------------------------------------------------------------------
+
+1. 整合測試:
+   cd ~/security-ai-platform && source venv/bin/activate
+   python3 test_telegram_integration.py
+
+2. 實際檢測測試 (會發送真實告警):
+   cd ~/security-ai-platform && source venv/bin/activate
+   python3 -c "
+   from analyzers.fortinet_analyzer import FortinetAnalyzer
+   analyzer = FortinetAnalyzer()
+   result = analyzer.analyze(time_window_minutes=60, analysis_mode='ai')
+   print(result)
+   "
+
+3. 手動發送測試告警:
+   python3 -c "
+   from notifications.telegram_notifier import TelegramNotifier
+   tg = TelegramNotifier('TOKEN', 'CHAT_ID', True)
+   tg.send_threat_alert({
+       'src_ip': '192.0.2.30',
+       'risk_score': 0.95,
+       'risk_level': 'critical',
+       'description': 'Test alert'
+   })
+   "
+
+------------------------------------------------------------------------
+📝 注意事項
+------------------------------------------------------------------------
+
+1. ⚠️  Bot token 是敏感資訊，請勿公開分享
+2. ⚠️  如果未設置，系統會正常運作但不發送通知（優雅降級）
+3. ℹ️  預設只發送 critical 和 high 級別告警
+4. ℹ️  速率限制可防止告警轟炸
+5. ℹ️  所有告警仍會記錄到 logs/alerts.json
+
+------------------------------------------------------------------------
+🔮 未來增強
+------------------------------------------------------------------------
+
+Phase 2.2 完成後 (RF + XGBoost):
+  - risk_score 會包含更多模型的預測
+  - xgboost_prob: 0.0 → 實際值
+  - 更準確的風險評估
+
+Phase 2.3 完成後 (LSTM):
+  - sequence_risk: 0.0 → 實際值
+  - 時序異常檢測
+  - 更智能的告警
+
+------------------------------------------------------------------------
+✅ 驗證清單
+------------------------------------------------------------------------
+
+✅ TelegramNotifier 模組可正常導入
+✅ BaseAnalyzer 包含 telegram_notifier 屬性
+✅ 配置文件包含 telegram 區塊
+✅ send_threat_alert() API 正常運作
+✅ 整合測試全部通過
+✅ 向後兼容（disabled 時不影響現有功能）
+
+------------------------------------------------------------------------
+
+如有問題，請參考:
+  - TELEGRAM_QUICKSTART.txt (快速設置指南)
+  - test_telegram_integration.py (測試腳本)
+  - notifications/telegram_notifier.py (源代碼)
+
+========================================================================

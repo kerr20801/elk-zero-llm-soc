@@ -1,0 +1,73 @@
+# 資產標記配置
+# 用途：將 IP 地址映射到實際資產名稱和類型
+
+assets:
+  # 內部伺服器
+  '192.0.2.10':
+    name: 'Zabbix 監控伺服器'
+    type: 'monitoring_server'
+    risk_level: 'low'  # 監控伺服器本身流量大是正常的
+    
+  '192.0.2.10':
+    name: 'Web 伺服器 #1'
+    type: 'web_server'
+    risk_level: 'high'  # Web 伺服器是攻擊目標
+    
+  '192.0.2.10':
+    name: 'Web 伺服器 #2'
+    type: 'web_server'
+    risk_level: 'high'
+    
+  '192.0.2.10':
+    name: 'Web 伺服器 #3'
+    type: 'web_server'
+    risk_level: 'high'
+  
+  # DMZ
+  '113.196.77.13':
+    name: 'DMZ 主機 #1'
+    type: 'dmz'
+    risk_level: 'medium'
+    
+  '113.196.77.14':
+    name: 'DMZ 主機 #2'
+    type: 'dmz'
+    risk_level: 'medium'
+  
+  # 需要補充的資產
+  # 建議執行以下命令找出所有內部 IP：
+  # SELECT DISTINCT dstip FROM fortinet WHERE dstip LIKE '10.%' OR dstip LIKE '172.%' OR dstip LIKE '192.168.%'
+  
+# 網段分類
+networks:
+  '192.0.2.10/16':
+    name: '內部管理網段'
+    type: 'internal'
+    
+  '192.0.2.10/16':
+    name: '內部服務網段'
+    type: 'servers'
+    
+  '113.196.77.0/24':
+    name: 'DMZ 網段'
+    type: 'dmz'
+
+# 高風險端口
+high_risk_ports:
+  - 22      # SSH
+  - 23      # Telnet
+  - 3389    # RDP
+  - 445     # SMB
+  - 3306    # MySQL
+  - 5432    # PostgreSQL
+  - 1433    # MSSQL
+  - 6379    # Redis
+  - 27017   # MongoDB
+
+# 已知惡意 IP（可以手動添加或從威脅情報獲取）
+known_malicious:
+  # 示例：可以從 AbuseIPDB、VirusTotal 等獲取
+  # '1.2.3.4':
+  #   reason: 'Brute force攻擊來源'
+  #   last_seen: '2025-11-20'
+

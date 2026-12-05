@@ -1,0 +1,154 @@
+# Security AI Platform - Feature Schema
+# 統一特徵定義與標準化流程
+
+version: "2.0"
+last_updated: "2025-11-19"
+
+# ===== 特徵定義 =====
+features:
+  # 基礎流量特徵 (與 Isolation Forest 相同)
+  base_features:
+    - name: request_count
+      type: int
+      description: "IP 在時間窗口內的請求總數"
+      range: [1, inf]
+      normalization: log1p  # log(1+x)
+
+    - name: unique_paths
+      type: int
+      description: "訪問的唯一路徑/URL 數量"
+      range: [0, inf]
+      normalization: log1p
+
+    - name: error_rate
+      type: float
+      description: "HTTP 錯誤率 (4xx + 5xx) / total"
+      range: [0.0, 1.0]
+      normalization: none
+
+    - name: avg_bytes
+      type: float
+      description: "平均每請求傳輸字節數"
+      range: [0, inf]
+      normalization: log1p
+
+    - name: ua_diversity
+      type: int
+      description: "User-Agent 多樣性（唯一 UA 數）"
+      range: [0, inf]
+      normalization: sqrt
+
+    - name: time_variance
+      type: float
+      description: "請求時間分布的變異數（std of intervals）"
+      range: [0, inf]
+      normalization: log1p
+
+  # 衍生特徵 (Phase 2.2 新增，用於 RF/XGBoost)
+  derived_features:
+    - name: request_per_minute
+      type: float
+      description: "每分鐘平均請求數"
+      formula: "request_count / time_window_minutes"
+      normalization: log1p
+
+    - name: path_diversity_ratio
+      type: float
+      description: "路徑多樣性比例"
+      formula: "unique_paths / max(request_count, 1)"
+      range: [0.0, 1.0]
+      normalization: none
+
+    - name: avg_error_bytes
+      type: float
+      description: "錯誤請求平均字節數"
+      requires: ["error_requests", "total_error_bytes"]
+      normalization: log1p
+
+    - name: suspicious_pattern_score
+      type: float
+      description: "可疑模式評分（規則檢測器輸出）"
+      range: [0.0, 1.0]
+      normalization: none
+
+  # 時序特徵 (Phase 3 LSTM)
+  temporal_features:
+    - name: request_rate_trend
+      type: float
+      description: "請求頻率趨勢（線性回歸斜率）"
+      window: 10  # 10-minute windows
+      normalization: standardize
+
+    - name: burst_score
+      type: float
+      description: "突發流量評分"
+      formula: "(max_rate - avg_rate) / (std_rate + 1)"
+      normalization: clip_0_1
+
+# ===== 標準化流程 =====
+normalization:
+  methods:
+    log1p:
+      description: "Log(1+x) transformation for skewed distributions"
+      code: "np.log1p(x)"
+
+    sqrt:
+      description: "Square root transformation"
+      code: "np.sqrt(x)"
+
+    standardize:
+      description: "Z-score normalization (mean=0, std=1)"
+      code: "(x - mean) / std"
+
+    clip_0_1:
+      description: "Clip to [0, 1] range"
+      code: "np.clip(x, 0, 1)"
+
+    minmax:
+      description: "Min-Max scaling to [0, 1]"
+      code: "(x - min) / (max - min)"
+
+  # 預計算的統計量 (從訓練集)
+  statistics:
+    log_enabled: true
+    save_path: "ai_models/feature_stats.pkl"
+    fields:
+      - mean
+      - std
+      - min
+      - max
+      - p25  # 25th percentile
+      - p75  # 75th percentile
+
+# ===== 特徵重要性 (從模型訓練後更新) =====
+feature_importance:
+  # 從 RandomForest feature_importances_ 提取
+  top_features: []  # 訓練後自動填充
+  update_policy: "每次訓練後更新"
+
+# ===== 缺失值處理 =====
+missing_value_handling:
+  request_count: 0
+  unique_paths: 0
+  error_rate: 0.0
+  avg_bytes: 0.0
+  ua_diversity: 1
+  time_variance: 0.0
+
+# ===== 資料品質檢查 =====
+quality_checks:
+  - name: "IP 欄位存在性"
+    condition: "srcip or clientip or source_ip is not None"
+    action: "skip_event"
+
+  - name: "timestamp 有效性"
+    condition: "@timestamp is valid ISO format"
+    action: "skip_event"
+
+  - name: "request_count 合理性"
+    condition: "1 <= request_count <= 100000"
+    action: "clip_or_warn"
+
+  - name: "error_rate 範圍"
+    condition: "0.0 <= error_rate <= 1.0"
+    action: "clip"
